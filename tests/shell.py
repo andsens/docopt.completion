@@ -11,11 +11,16 @@ import tempfile
 import time
 import typing as T
 
+# Only bounds a hang: a loaded machine (a nixos-rebuild running these tests) can stall a shell for seconds
+TIMEOUT = 60
+
 
 class Shell(object):
   def __init__(self, argv: T.List[str], setup: str, env: "T.Dict[str, str] | None" = None):
     super().__init__()
     self.tmp = tempfile.TemporaryDirectory()
+    # The latest terminal output, to show when the shell doesn't answer
+    self.output = b''
     self.out = os.path.join(self.tmp.name, 'out')
     self.master, slave = pty.openpty()
     self.process = subprocess.Popen(
@@ -38,16 +43,16 @@ class Shell(object):
   def drain(self):
     while select.select([self.master], [], [], 0)[0]:
       try:
-        os.read(self.master, 65536)
+        self.output = (self.output + os.read(self.master, 65536))[-2000:]
       except OSError:
         return
 
-  def wait_for(self, path: str, timeout: float = 5):
+  def wait_for(self, path: str, timeout: float = TIMEOUT):
     deadline = time.monotonic() + timeout
     while not os.path.exists(path):
       self.drain()
       if time.monotonic() > deadline:
-        raise TimeoutError(f'{path} did not appear')
+        raise TimeoutError(f'{path} did not appear, the terminal shows:\n{self.output.decode(errors="replace")}')
       time.sleep(0.005)
 
   def complete(self, line: str) -> T.List[str]:
