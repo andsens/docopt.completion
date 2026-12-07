@@ -83,7 +83,9 @@ py.buildPythonApplication {
     py.pyyaml
     docopt-parser
   ];
-  # The tests drive interactive bash and zsh sessions
+  # The pty tests drive interactive bash and zsh sessions and can time out on a loaded builder,
+  # so they run in the flake check instead (checks.<system>.pty)
+  disabledTestMarks = [ "pty" ];
   nativeCheckInputs = [
     py.pytestCheckHook
     bash

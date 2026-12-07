@@ -5,6 +5,9 @@ import pytest
 from docopt_completion import intermediate, tables, bash
 from tests.shell import Shell
 
+# Every test here drives a shell in a pty
+pytestmark = pytest.mark.pty
+
 Edit = T.Callable[[T.Dict[str, T.Any]], None]
 
 

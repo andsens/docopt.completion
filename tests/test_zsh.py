@@ -4,6 +4,9 @@ from docopt_completion import intermediate, tables, zsh
 from tests.shell import Shell
 from tests.test_bash import Edit, naval_fate, naval_fate_edit, cases
 
+# Every test here drives a shell in a pty
+pytestmark = pytest.mark.pty
+
 record = '''
 _docopt_record() { print -rl -- "$@" >> "$DOCOPT_COMPLETION_OUT.tmp"; }
 _describe() { local e; for e in "${(@P)4}"; do _docopt_record "describe:$e"; done; }

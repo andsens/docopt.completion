@@ -39,6 +39,9 @@ types-docopt = "^0.6.11"
 [tool.poetry.scripts]
 "docopt.completion" = "docopt_completion.__main__:main"
 
+[tool.pytest.ini_options]
+markers = ["pty: drives an interactive shell in a pty (slow; a flake check in nix)"]
+
 [tool.pyright]
 include = ["docopt_completion", "tests"]
 typeCheckingMode = "strict"

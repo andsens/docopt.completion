@@ -88,6 +88,7 @@ def test_missing_command(bin: Path, tmp_path: Path):
     register.register('bash', 'no-such-tool', str(tmp_path / 'out'))
 
 
+@pytest.mark.pty
 @pytest.mark.parametrize('shell', ['bash', 'zsh'])
 @pytest.mark.parametrize('change', ['mtime', 'path'])
 def test_refresh(bin: Path, tmp_path: Path, shell: str, change: str):
@@ -123,6 +124,7 @@ autoload -U compinit && compinit -u -d "$HOME/.zcompdump"
   assert 'beta' in Path(path).read_text()
 
 
+@pytest.mark.pty
 @pytest.mark.parametrize('shell', ['bash', 'zsh'])
 def test_refresh_by_path(bin: Path, tmp_path: Path, shell: str):
   # A repo that tracks its task and the completion, cloned elsewhere

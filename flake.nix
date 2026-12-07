@@ -13,9 +13,14 @@
         systems = import systems;
         flake.homeModules.default = import ./nix/home-module.nix { inherit self; };
         perSystem =
-          { pkgs, ... }:
+          { pkgs, self', ... }:
           {
             packages.default = pkgs.callPackage ./nix/package.nix { };
+            # The tests that drive bash and zsh in a pty, kept out of the package build
+            checks.pty = self'.packages.default.overridePythonAttrs {
+              disabledTestMarks = [ ];
+              enabledTestMarks = [ "pty" ];
+            };
           };
       }
     );
